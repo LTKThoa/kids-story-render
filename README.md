@@ -1,11 +1,14 @@
 # Xưởng truyện nhỏ trên Render
 
-Gói này triển khai giao diện và FastAPI trên một Render Web Service. Gói dùng Cloud Firestore cho lịch sử và bộ sưu tập. Qwen3 cần chạy ở một máy có đủ RAM và có endpoint mà Render truy cập được.
+Gói này triển khai web và FastAPI trên Render Free. Lịch sử và bộ sưu tập được lưu vào Cloud Firestore. Qwen3 chạy trên máy khác có endpoint HTTPS mà Render truy cập được.
 
-1. Đưa mã nguồn của thư mục này lên một repo Git riêng tư. Trong Render, chọn **New → Blueprint** và kết nối repo đó để dùng `render.yaml`.
-2. Điền hai tên đăng nhập khác nhau và hai mật khẩu, mỗi mật khẩu tối thiểu 16 ký tự. Chọn gói **Free** để thử web và API.
-3. Trong **Environment → Secret Files**, thêm `firebase-service-account.json`. Render sẽ đặt file tại `/etc/secrets/firebase-service-account.json`. Giữ khóa ngoài Git.
-4. Khi có máy chạy Qwen3, đặt `STORY_MODEL_URL` và/hoặc `STORY_SFT_MODEL_URL` theo endpoint HTTPS. Địa chỉ loopback trên laptop không truy cập được từ Render. Các endpoint Qwen3 phải do nhóm kiểm soát và giới hạn truy cập. Nếu endpoint dùng bearer token, cấu hình `STORY_MODEL_TOKEN` hoặc `STORY_SFT_MODEL_TOKEN` bằng biến môi trường bí mật.
-5. Mở URL Render, đăng nhập và thử xem lịch sử. Thử tạo truyện sau khi đã có endpoint model cho chế độ được chọn. Khi chưa có endpoint, web sẽ báo rõ thay vì gọi một cổng trên máy Render.
+1. Trong Firebase project `kid-story-272c4`, vào **Authentication → Sign-in method → Google** và bật Google.
+2. Trong **Project settings → General → Your apps**, thêm hoặc mở ứng dụng **Web**. Lấy `apiKey` và `appId` trong Firebase SDK config.
+3. Trong Render, chọn **New → Blueprint**, repo riêng tư và nhánh `main`. Điền `FIREBASE_WEB_API_KEY`, `FIREBASE_WEB_APP_ID` và `STORY_ALLOWED_EMAILS`. Giá trị cuối là email Google của hai thành viên, cách nhau bằng dấu phẩy.
+4. Thêm tên miền Render của service, ví dụ `kids-story-web.onrender.com`, trong **Firebase → Authentication → Settings → Authorized domains**. Chỉ điền hostname.
+5. Trong **Render → Environment → Secret Files**, thêm file `firebase-service-account.json` để FastAPI đọc và ghi Firestore. Giữ khóa ngoài Git và chat.
+6. Nếu có máy chạy model, đặt `STORY_MODEL_URL` hoặc `STORY_SFT_MODEL_URL` thành endpoint HTTPS của nhóm. Có thể đặt thêm `STORY_MODEL_TOKEN` hoặc `STORY_SFT_MODEL_TOKEN` nếu endpoint yêu cầu bearer token. Khi chưa có địa chỉ model, trang báo rõ khi tạo truyện.
 
-[Blueprint của Render](https://render.com/docs/blueprint-spec)
+Nếu Blueprint đã được tạo trước đó, cập nhật các biến ở **Environment** của web service. Hãy thử đăng nhập bằng cả hai Google account và kiểm tra một tài khoản ngoài nhóm bị từ chối.
+
+[Google Sign-In trên Firebase](https://firebase.google.com/docs/auth/web/google-signin) · [Blueprint của Render](https://render.com/docs/blueprint-spec)

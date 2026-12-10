@@ -149,16 +149,35 @@ summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--acce
   .result[data-state="idle"] .reading, .result[data-state="busy"] .reading { min-height: 180px; }
 }
 @media (max-width: 357px) { .fields, .options { grid-template-columns: 1fr; } }
+.login-view { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: min(440px, 100%); padding: 30px; }
+.login-card h1 { color: var(--ink); margin: 16px 0; }
+.login-card p { color: var(--muted); margin: 10px 0 0; }
+.login-card p:empty { display: none; }
+.team-account { margin-top: auto; display: grid; gap: 8px; font-size: .82rem; overflow-wrap: anywhere; }
+.team-account button { justify-self: start; }
 </style>
 </head>
 <body>
-<main class="shell">
+  <section id="login-view" class="login-view" aria-labelledby="login-title">
+    <div class="panel login-card">
+      <div class="logo" aria-hidden="true">✦</div>
+      <h1 id="login-title">Xưởng truyện nhỏ</h1>
+      <button id="google-sign-in" type="button" disabled>Đăng nhập bằng Google</button>
+      <p id="login-status" role="status">Đang tải đăng nhập…</p>
+    </div>
+  </section>
+<main id="app-view" class="shell" hidden>
   <aside class="sidebar">
     <div class="brand"><span class="logo" aria-hidden="true">✦</span> Xưởng truyện nhỏ</div>
   <nav class="view-nav" aria-label="Trang truyện">
     <button type="button" id="nav-write" aria-current="page">Tạo truyện</button>
     <button type="button" id="nav-collection">Bộ sưu tập</button>
   </nav>
+    <div class="team-account">
+      <span id="signed-in-email"></span>
+      <button type="button" id="google-sign-out">Đăng xuất</button>
+    </div>
   </aside>
   <div class="workspace">
   <div id="write-view">
@@ -233,7 +252,7 @@ summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--acce
   </section>
   </div>
 </main>
-<script>
+<script type="module">
 const form = document.querySelector('#form');
 const button = form.querySelector('button');
 const action = document.querySelector('#action');
@@ -303,7 +322,7 @@ form.addEventListener('submit', async (event) => {
   statusText.textContent = 'Qwen3 đang viết và kiểm tra truyện…';
 
   try {
-    const response = await fetch('/api/stories', {
+    const response = await apiFetch('/api/stories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -362,7 +381,7 @@ bookmark.addEventListener('click', async () => {
   if (!story?.id) return;
   bookmark.disabled = true;
   try {
-    const response = await fetch('/api/stories/' + encodeURIComponent(story.id) + '/bookmark', {
+    const response = await apiFetch('/api/stories/' + encodeURIComponent(story.id) + '/bookmark', {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({bookmarked: !story.bookmarked_at}),
@@ -395,7 +414,7 @@ async function loadStoryList(url, listId, messageId, emptyText) {
   const list = document.getElementById(listId);
   const notice = document.getElementById(messageId);
   try {
-    const response = await fetch(url);
+    const response = await apiFetch(url);
     if (!response.ok) throw new Error();
     const stories = await response.json();
     list.replaceChildren();
@@ -432,7 +451,7 @@ function renderStoryList(stories, list, notice) {
       entry.addEventListener('click', async () => {
         if (button.disabled || bookmark.disabled) return;
         try {
-          const detail = await fetch('/api/stories/' + encodeURIComponent(story.id));
+          const detail = await apiFetch('/api/stories/' + encodeURIComponent(story.id));
           if (!detail.ok) throw new Error();
           const saved = await detail.json();
           if (button.disabled || bookmark.disabled) return;
@@ -490,7 +509,7 @@ async function loadCollection() {
   collectionList.replaceChildren();
   collectionStatus.textContent = 'Đang tải bộ sưu tập…';
   try {
-    const response = await fetch('/api/collection?' + params);
+    const response = await apiFetch('/api/collection?' + params);
     if (!response.ok) throw new Error();
     const items = await response.json();
     if (request !== collectionRequest) return;
@@ -540,8 +559,81 @@ nextPage.addEventListener('click', () => {
   loadCollection();
 });
 
-loadHistory();
+const signInButton = document.querySelector('#google-sign-in');
+const signOutButton = document.querySelector('#google-sign-out');
+const loginView = document.querySelector('#login-view');
+const appView = document.querySelector('#app-view');
+const loginStatus = document.querySelector('#login-status');
+let currentUser = null;
+
+async function apiFetch(url, options = {}) {
+  if (!currentUser) throw new Error('Hãy đăng nhập bằng Google.');
+  const headers = new Headers(options.headers);
+  headers.set('Authorization', 'Bearer ' + await currentUser.getIdToken());
+  return fetch(url, {...options, headers});
+}
+
+async function initializeLogin() {
+  try {
+    const response = await fetch('/auth/config');
+    const config = await response.json();
+    if (!response.ok) throw new Error(config.detail);
+    const [{initializeApp}, authSdk] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+    ]);
+    const auth = authSdk.getAuth(initializeApp(config));
+    const provider = new authSdk.GoogleAuthProvider();
+    provider.setCustomParameters({prompt: 'select_account'});
+    signInButton.addEventListener('click', async () => {
+      signInButton.disabled = true;
+      loginStatus.textContent = 'Đang mở đăng nhập Google…';
+      try {
+        await authSdk.signInWithPopup(auth, provider);
+      } catch (error) {
+        loginStatus.textContent = error.code === 'auth/unauthorized-domain'
+          ? 'Tên miền này chưa được thêm vào Firebase Authentication.'
+          : 'Chưa đăng nhập được. Hãy thử lại.';
+      } finally {
+        signInButton.disabled = false;
+      }
+    });
+    signOutButton.addEventListener('click', async () => {
+      await authSdk.signOut(auth);
+      location.reload();
+    });
+    authSdk.onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      appView.hidden = true;
+      loginView.hidden = false;
+      if (!user) {
+        signInButton.disabled = false;
+        return;
+      }
+      loginStatus.textContent = 'Đang kiểm tra quyền truy cập…';
+      try {
+        const sessionResponse = await apiFetch('/api/session');
+        const session = await sessionResponse.json();
+        if (!sessionResponse.ok) throw new Error(session.detail);
+        if (auth.currentUser !== user) return;
+        document.querySelector('#signed-in-email').textContent = session.email;
+        loginView.hidden = true;
+        appView.hidden = false;
+        await loadHistory();
+      } catch (error) {
+        await authSdk.signOut(auth);
+        loginStatus.textContent = error.message || 'Chưa kiểm tra được quyền truy cập.';
+      }
+    });
+    signInButton.disabled = false;
+    loginStatus.textContent = '';
+  } catch (error) {
+    loginStatus.textContent = error.message || 'Chưa tải được đăng nhập Google.';
+  }
+}
+
+initializeLogin();
+
 </script>
 </body>
 </html>
-

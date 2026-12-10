@@ -13,11 +13,9 @@ services:
         value: kid-story-272c4
       - key: GOOGLE_APPLICATION_CREDENTIALS
         value: /etc/secrets/firebase-service-account.json
-      - key: STORY_USER_1
+      - key: FIREBASE_WEB_API_KEY
         sync: false
-      - key: STORY_PASSWORD_1
+      - key: FIREBASE_WEB_APP_ID
         sync: false
-      - key: STORY_USER_2
-        sync: false
-      - key: STORY_PASSWORD_2
+      - key: STORY_ALLOWED_EMAILS
         sync: false
