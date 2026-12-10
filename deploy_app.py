@@ -1,3 +1,4 @@
+import hashlib
 import os
 
 from fastapi import HTTPException, Request
@@ -8,11 +9,12 @@ from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2.id_token import verify_firebase_token
 
 from local_web import app
+from story_v2.story_history import story_scope
 
 PROJECT = os.getenv("STORY_FIRESTORE_PROJECT", "").strip()
 WEB_API_KEY = os.getenv("FIREBASE_WEB_API_KEY", "").strip()
 WEB_APP_ID = os.getenv("FIREBASE_WEB_APP_ID", "").strip()
-ALLOWED_EMAILS = {
+TEAM_EMAILS = {
     email.strip().casefold()
     for email in os.getenv("STORY_ALLOWED_EMAILS", "").split(",")
     if email.strip()
@@ -27,7 +29,7 @@ def health():
 
 @app.get("/auth/config", include_in_schema=False)
 def auth_config():
-    if not (PROJECT and WEB_API_KEY and WEB_APP_ID and ALLOWED_EMAILS):
+    if not (PROJECT and WEB_API_KEY and WEB_APP_ID):
         raise HTTPException(503, "Chưa cấu hình đăng nhập Google trên Render.")
     return {
         "apiKey": WEB_API_KEY,
@@ -48,14 +50,14 @@ def auth_error(status, message):
 
 
 @app.middleware("http")
-async def require_team_login(request, call_next):
+async def require_google_login(request, call_next):
     if request.method in {"GET", "HEAD"} and request.url.path in PUBLIC_PATHS:
         response = await call_next(request)
         if request.url.path == "/":
             response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
         return response
 
-    if not (PROJECT and ALLOWED_EMAILS):
+    if not PROJECT:
         return auth_error(503, "Chưa cấu hình quyền đăng nhập trên Render.")
 
     scheme, _, token = request.headers.get("Authorization", "").partition(" ")
@@ -71,16 +73,28 @@ async def require_team_login(request, call_next):
         return auth_error(401, "Phiên đăng nhập hết hạn hoặc không hợp lệ.")
 
     email = claims.get("email")
+    uid = claims.get("sub")
     firebase = claims.get("firebase") or {}
     if (
         claims.get("iss") != f"https://securetoken.google.com/{PROJECT}"
-        or not claims.get("sub")
+        or not isinstance(uid, str)
+        or not uid
         or firebase.get("sign_in_provider") != "google.com"
     ):
         return auth_error(401, "Phiên đăng nhập Google không hợp lệ.")
-    if not isinstance(email, str) or claims.get("email_verified") is not True or email.casefold() not in ALLOWED_EMAILS:
-        return auth_error(403, "Tài khoản Google này chưa được cấp quyền.")
+    if not isinstance(email, str) or not email or claims.get("email_verified") is not True:
+        return auth_error(403, "Hãy dùng tài khoản Google có email đã xác minh.")
+
+    team_member = email.casefold() in TEAM_EMAILS
+    if not team_member and request.url.path.rstrip("/") == "/api/model-test":
+        return auth_error(403, "Chỉ nhóm được dùng API kiểm thử model.")
+
     request.state.email = email
-    response = await call_next(request)
+    owner = "" if team_member else hashlib.sha256(uid.encode("utf-8")).hexdigest()
+    scope_token = story_scope.set(owner)
+    try:
+        response = await call_next(request)
+    finally:
+        story_scope.reset(scope_token)
     response.headers["Cache-Control"] = "private, no-store"
     return response

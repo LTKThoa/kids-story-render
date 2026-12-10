@@ -1,5 +1,6 @@
 import os
 import unicodedata
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from functools import lru_cache
 
@@ -10,6 +11,7 @@ from google.cloud.firestore import Client, DELETE_FIELD
 from pydantic import BaseModel
 
 router = APIRouter()
+story_scope: ContextVar[str | None] = ContextVar("story_scope", default=None)
 
 
 def storage_enabled():
@@ -17,7 +19,7 @@ def storage_enabled():
 
 
 @lru_cache
-def collection():
+def firestore_client():
     host = os.environ.get("FIRESTORE_EMULATOR_HOST", "")
     project = os.environ.get("STORY_FIRESTORE_PROJECT", "").strip()
     if host:
@@ -28,9 +30,25 @@ def collection():
         raise HTTPException(503, "Hãy cấu hình Project ID của Cloud Firestore.")
 
     try:
-        return Client(project=project).collection("stories")
+        return Client(project=project)
     except DefaultCredentialsError as exc:
         raise HTTPException(503, "FastAPI chưa có thông tin xác thực Cloud Firestore.") from exc
+
+
+def collection():
+    owner = story_scope.get()
+    if owner is None:
+        raise HTTPException(401, "Đăng nhập Google để truy cập truyện.")
+    client = firestore_client()
+    if not owner:
+        return client.collection("stories")
+    return client.collection("story_users").document(owner).collection("stories")
+
+
+def visible_story(story):
+    if story_scope.get() == "" or "draft" not in story:
+        return story
+    return {**story, "draft": ""}
 
 
 def save_story(story):
@@ -41,20 +59,20 @@ def save_story(story):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     document.create(record, retry=None, timeout=5)
-    return record
+    return visible_story(record)
 
 
 def list_stories(limit, bookmarked=False):
     sort_field = "bookmarked_at" if bookmarked else "created_at"
     query = collection().order_by(sort_field, direction="DESCENDING").limit(limit)
-    return [{"id": item.id, **item.to_dict()} for item in query.stream(retry=None, timeout=5)]
+    return [visible_story({"id": item.id, **item.to_dict()}) for item in query.stream(retry=None, timeout=5)]
 
 
 def get_story(story_id):
     snapshot = collection().document(story_id).get(retry=None, timeout=5)
     if not snapshot.exists:
         raise HTTPException(404, "Không tìm thấy truyện.")
-    return snapshot.to_dict()
+    return visible_story(snapshot.to_dict())
 
 
 class BookmarkRequest(BaseModel):
@@ -77,7 +95,7 @@ def story_collection(
         needle = search_key(search.strip())
         if not needle:
             snapshots = query.offset(offset).limit(limit).stream(retry=None, timeout=5)
-            return [{"id": item.id, **item.to_dict()} for item in snapshots]
+            return [visible_story({"id": item.id, **item.to_dict()}) for item in snapshots]
 
         matches = []
         skipped = 0

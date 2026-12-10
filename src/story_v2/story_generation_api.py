@@ -169,14 +169,14 @@ def generate_story(request: StoryRequest):
     }
     story = result(raw, verdict, stats, finish_reason)
     if not raw.strip() or not story_history.storage_enabled():
-        return story
+        return story_history.visible_story(story)
 
     from google.api_core.exceptions import GoogleAPICallError
 
     try:
         return story_history.save_story(story)
     except (GoogleAPICallError, HTTPException):
-        return {**story, "save_error": "Chưa lưu được truyện vào Firestore."}
+        return story_history.visible_story({**story, "save_error": "Chưa lưu được truyện vào Firestore."})
 
 
 @app.get("/api/stories")
