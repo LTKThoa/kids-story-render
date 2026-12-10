@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Xưởng truyện nhỏ</title>
+<style>
+:root {
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: #21332e;
+  background: #f4f3ed;
+  --ink: #172d25;
+  --muted: #51635b;
+  --accent: #125b45;
+  --line: #d9e0d9;
+  --paper: #fffefa;
+  --soft: #edf4ee;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 320px; }
+.shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  display: flex; flex-direction: column; gap: 40px; padding: 29px 18px;
+  border-right: 1px solid #e0e5dd; background: #fbfbf6; position: sticky; top: 0;
+  height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 750; line-height: 1.2; }
+.logo { display: grid; place-items: center; width: 38px; flex: 0 0 38px; aspect-ratio: 1; border-radius: 11px; color: #fff; font-size: 20px; background: #124b3a; }
+.view-nav { display: grid; gap: 6px; }
+.view-nav button {
+  width: 100%; justify-content: flex-start; text-align: left; border-color: transparent;
+  color: var(--muted); background: transparent; padding: 9px 12px;
+}
+.view-nav button:hover:not(:disabled) { background: #eef2e9; color: var(--ink); }
+.view-nav button[aria-current="page"] { color: #104c39; background: #dceadf; font-weight: 750; }
+.workspace { width: min(100%, 1370px); padding: clamp(18px, 4vw, 54px); margin: 0 auto; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: center;
+  min-height: 234px; margin: 0 0 19px; padding: clamp(24px, 5vw, 52px);
+  border: 1px solid #1b5945; border-radius: 24px;
+  background: radial-gradient(ellipse at 86% 12%, #2b6a52, transparent 65%), #113e31;
+}
+.hero h1 { margin: 0; max-width: 78%; color: #f9fff6; font-size: clamp(2rem, 5vw, 4.2rem); line-height: 1.04; letter-spacing: -.055em; }
+.hero h1 span { color: #d6ecaa; }
+.hero p { margin: 14px 0 0; max-width: 430px; color: #e1f0e6; font-size: .98rem; }
+.book-art { position: absolute; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+.book-art::before {
+  content: ""; position: absolute; top: -31%; right: -4%; width: 410px; aspect-ratio: 1;
+  border: 1px solid #edffd02d; border-radius: 50%; box-shadow: 0 0 0 31px #edffd012, 0 0 0 64px #edffd00b;
+}
+.book-art span {
+  position: absolute; right: 12%; top: 22%; width: clamp(74px, 10vw, 128px); aspect-ratio: .73;
+  background: repeating-linear-gradient(180deg, transparent 0 12px, #7c875b38 13px 14px), linear-gradient(125deg, #eff0c6, #d3e8ac);
+  border: 1px solid #f4f7d1; border-radius: 9px 26px 9px 14px;
+  box-shadow: 10px 12px 0 #0b2d2455, 17px 19px 30px #0b2d2488; transform: rotate(17deg);
+}
+.book-art span + span { top: 26%; right: 16%; transform: rotate(-14deg); background: linear-gradient(135deg, #92b98c, #6c9c77); z-index: -1; border-color: #a5c9a1; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 18px; align-items: start; }
+.panel { min-width: 0; padding: clamp(18px, 2.5vw, 27px); border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: 0 2px 4px #21332e07; }
+h2 { color: var(--ink); font-size: 1.25rem; font-weight: 750; margin: 0 0 17px; letter-spacing: -.025em; }
+.fields, .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.fields > :nth-child(n+3) { grid-column: 1 / -1; }
+label, legend { font-size: .82rem; font-weight: 680; }
+.optional { color: var(--muted); font-weight: 400; }
+input, textarea, select, button { font: inherit; }
+input:not([type="radio"]), textarea, select {
+  display: block; width: 100%; min-height: 42px; margin-top: 5px; padding: 8px 11px;
+  color: var(--ink); background: #fff; border: 1px solid #cdd8cf; border-radius: 9px;
+  font-weight: 400; font-size: .91rem;
+}
+textarea { min-height: 84px; resize: vertical; }
+::placeholder { color: #65766c; opacity: 1; }
+.options { margin: 14px 0; align-items: end; }
+.model-picker { display: block; margin-bottom: 16px; }
+fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+legend { margin-bottom: 5px; }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #f0f3ed; border: 1px solid #d9e1d8; padding: 4px; border-radius: 9px; }
+.segments label { position: relative; text-align: center; cursor: pointer; }
+.segments input { position: absolute; opacity: 0; }
+.segments span { display: block; padding: 6px 3px; border-radius: 6px; }
+.segments input:checked + span { background: #fff; color: #144e3b; box-shadow: 0 1px 3px #21332e1b; }
+:focus-visible, .segments input:focus-visible + span { outline: 2px solid #207b5d; outline-offset: 3px; }
+button {
+  display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+  min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px;
+  color: var(--ink); background: var(--paper); font-size: .9rem; font-weight: 680; cursor: pointer;
+}
+button:hover:not(:disabled) { background: #edf3ed; }
+button:disabled { opacity: .6; cursor: default; }
+#form > button { width: 100%; border-color: var(--accent); color: #fff; background: var(--accent); min-height: 46px; }
+#form > button:hover:not(:disabled) { background: #0b4835; }
+.result { scroll-margin-top: 20px; }
+.reading { padding: 17px; background: #f5f7f1; border: 1px solid #e3e9df; border-radius: 13px; }
+.result[data-state="idle"] .reading, .result[data-state="busy"] .reading { display: grid; place-items: center; min-height: 260px; text-align: center; }
+.result[data-state="idle"] .reading::before, .result[data-state="busy"] .reading::before {
+  content: ""; width: 36px; height: 38px; align-self: end; margin-bottom: 12px;
+  border: 2px solid #8aaa96; border-radius: 5px 10px 10px 5px;
+  background: repeating-linear-gradient(180deg, transparent 0 6px, #bfcfc0 7px 8px);
+}
+.result[data-state="idle"] #status, .result[data-state="busy"] #status { align-self: start; }
+#guard-note { margin: 10px 0 0; color: var(--ink); }
+#status, #history-status, #collection-status, #bookmark-status { font-size: .9rem; color: var(--muted); margin: 0; }
+.result[data-state="error"] #status { color: #9c2a38; }
+#guarded, #draft { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.78; margin: 14px 0 0; }
+#guarded p, #draft p { margin: 0 0 .85em; }
+#guarded h3, #draft h3 { font-size: 1.13rem; margin: 0 0 .65em; }
+#guarded > :last-child, #draft > :last-child { margin-bottom: 0; }
+details { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--accent); }
+#bookmark { margin-top: 12px; color: var(--accent); }
+#bookmark[aria-pressed="true"] { background: #e2efe4; }
+#bookmark-status { margin-top: 5px; }
+#bookmark-status:empty { display: none; }
+.history { margin-top: 18px; }
+#collection-view { margin-top: 0; }
+#collection-title { font-size: clamp(1.45rem, 4vw, 2rem); margin-bottom: 18px; }
+.story-list { list-style: none; margin: 9px 0 0; padding: 0; display: grid; }
+.story-list li + li { border-top: 1px solid #e4e9e1; }
+.story-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; text-align: left; padding: 11px 12px; border-color: transparent; }
+.story-list button::after { content: "›"; grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 1.35rem; color: #547363; }
+.story-title, .story-characters, .story-meta { grid-column: 1; overflow-wrap: anywhere; }
+.story-title { color: var(--ink); font-size: .97rem; line-height: 1.2; }
+.story-characters, .story-meta { font-size: .8rem; font-weight: 400; color: var(--muted); line-height: 1.2; }
+.story-list button { row-gap: 4px; }
+.collection-search { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 0 0 14px; }
+.collection-search label { flex: 1 1 210px; }
+.collection-search button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.collection-pages { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 15px; }
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 181px minmax(0, 1fr); }
+  .sidebar { padding-inline: 12px; }
+  .workspace { padding: 24px; }
+}
+@media (max-width: 900px) {
+  .shell { display: block; }
+  .sidebar { position: static; height: auto; gap: 12px; padding: 12px 17px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .view-nav { display: flex; }
+  .view-nav button { width: auto; }
+  .workspace { padding: 16px; }
+}
+@media (max-width: 640px) {
+  .layout { grid-template-columns: 1fr; }
+  .hero { min-height: 183px; border-radius: 16px; }
+  .hero h1 { max-width: 85%; }
+  .hero p { max-width: 80%; }
+  .book-art { opacity: .42; }
+  .result[data-state="idle"] .reading, .result[data-state="busy"] .reading { min-height: 180px; }
+}
+@media (max-width: 357px) { .fields, .options { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo" aria-hidden="true">✦</span> Xưởng truyện nhỏ</div>
+  <nav class="view-nav" aria-label="Trang truyện">
+    <button type="button" id="nav-write" aria-current="page">Tạo truyện</button>
+    <button type="button" id="nav-collection">Bộ sưu tập</button>
+  </nav>
+  </aside>
+  <div class="workspace">
+  <div id="write-view">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="book-art" aria-hidden="true"><span></span><span></span></div>
+    <h1 id="hero-title">Viết một <span>câu chuyện.</span></h1>
+    <p>Tạo truyện tiếng Việt từ nhân vật và bài học bạn chọn.</p>
+  </section>
+  <div class="layout">
+    <form id="form" class="panel">
+      <h2>Thông tin truyện</h2>
+      <div class="fields">
+        <label>Chủ đề<input name="topic" required maxlength="600" placeholder="Tình bạn"></label>
+        <label>Nhân vật<input name="characters" required maxlength="600" placeholder="Thỏ Bông, Gấu Mật"></label>
+        <label>Bài học<input name="lesson" required maxlength="600" placeholder="Biết giúp đỡ bạn bè"></label>
+        <label>Tình huống <span class="optional">(không bắt buộc)</span><textarea name="scenario" maxlength="600" placeholder="Hai bạn cùng tìm đường về nhà."></textarea></label>
+      </div>
+      <div class="options">
+        <label>Độ dài tham khảo<input name="length" type="number" min="100" max="300" value="150" required></label>
+        <fieldset>
+          <legend>Phiên bản prompt</legend>
+          <div class="segments">
+            <label><input type="radio" name="variant" value="V3"><span>V3</span></label>
+            <label><input type="radio" name="variant" value="V4"><span>V4</span></label>
+            <label><input type="radio" name="variant" value="V5" checked><span>V5</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <label class="model-picker">Model
+        <select name="branch">
+          <option value="Base">Base · Qwen3</option>
+          <option value="SFT">SFT · Qwen3 đã fine-tune</option>
+        </select>
+      </label>
+      <button type="submit"><span aria-hidden="true">✦</span> <span id="action">Tạo truyện</span></button>
+    </form>
+    <article id="result" class="panel result" data-state="idle">
+      <h2>Kết quả sau guard</h2>
+      <div class="reading">
+        <p id="status" role="status">Điền thông tin rồi bấm Tạo truyện.</p>
+        <p id="guard-note" hidden></p><div id="guarded" hidden></div>
+      </div>
+      <button id="bookmark" type="button" hidden>Lưu vào bộ sưu tập</button>
+      <p id="bookmark-status" role="status"></p>
+      <details id="adult" hidden>
+        <summary>Bản thảo dành cho người lớn</summary>
+        <div id="draft"></div>
+      </details>
+    </article>
+  </div>
+
+  <section class="panel history" aria-labelledby="history-title">
+    <h2 id="history-title">Lịch sử truyện</h2>
+    <p id="history-status" role="status">Đang tải lịch sử…</p>
+    <ul id="history-list" class="story-list"></ul>
+  </section>
+  </div>
+  <section id="collection-view" class="panel history" aria-labelledby="collection-title" hidden>
+    <h2 id="collection-title">Bộ sưu tập của tôi</h2>
+    <form id="collection-search" class="collection-search" role="search">
+      <label>Tìm truyện<input name="search" type="search" maxlength="100" placeholder="Chủ đề hoặc nhân vật"></label>
+      <button type="submit">Tìm</button>
+      <button type="button" id="clear-search">Xóa bộ lọc</button>
+    </form>
+    <p id="collection-status" role="status"></p>
+    <ul id="collection-list" class="story-list"></ul>
+    <div id="collection-pages" class="collection-pages" hidden>
+      <button type="button" id="collection-prev">Trang trước</button>
+      <span id="collection-page" aria-live="polite"></span>
+      <button type="button" id="collection-next">Trang sau</button>
+    </div>
+  </section>
+  </div>
+</main>
+<script>
+const form = document.querySelector('#form');
+const button = form.querySelector('button');
+const action = document.querySelector('#action');
+const panel = document.querySelector('#result');
+const statusText = document.querySelector('#status');
+const guarded = document.querySelector('#guarded');
+const guardNote = document.querySelector('#guard-note');
+const draft = document.querySelector('#draft');
+const adult = document.querySelector('#adult');
+
+function renderStory(container, source) {
+  container.replaceChildren();
+  const text = source.normalize('NFC').trim();
+  if (!text) return;
+
+  const blocks = text.split(/\r?\n[ \t]*\r?\n+/);
+  for (const block of blocks) {
+    const heading = /^(#{1,6})[ \t]+([^\r\n]+)(?:\r?\n([\s\S]+))?$/.exec(block);
+    if (heading) {
+      appendStoryBlock(container, 'h3', heading[2]);
+      if (heading[3]) appendStoryBlock(container, 'p', heading[3]);
+    } else {
+      appendStoryBlock(container, 'p', block);
+    }
+  }
+}
+
+function appendStoryBlock(container, tag, text) {
+  const block = document.createElement(tag);
+  const emphasis = /\*\*([^*\r\n]+)\*\*|__([^_\r\n]+)__|(?<!\*)\*([^*\r\n]+)\*(?!\*)/g;
+  let offset = 0;
+  for (const match of text.matchAll(emphasis)) {
+    block.append(document.createTextNode(text.slice(offset, match.index)));
+    const styled = document.createElement(match[3] ? 'em' : 'strong');
+    styled.textContent = match[1] ?? match[2] ?? match[3];
+    block.append(styled);
+    offset = match.index + match[0].length;
+  }
+  block.append(document.createTextNode(text.slice(offset)));
+  container.append(block);
+}
+
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const payload = Object.fromEntries(new FormData(form));
+  for (const field of ['topic', 'characters', 'lesson']) {
+    if (!payload[field].trim()) {
+      statusText.textContent = 'Hãy điền chủ đề, nhân vật và bài học.';
+      form.elements[field].focus();
+      return;
+    }
+  }
+
+  payload.length = Number(payload.length);
+  button.disabled = true;
+  action.textContent = 'Đang tạo truyện…';
+  panel.dataset.state = 'busy';
+  currentStory = null;
+  syncBookmark();
+  guardNote.hidden = true;
+  guarded.textContent = '';
+  guarded.hidden = true;
+  adult.hidden = true;
+  adult.open = false;
+  draft.textContent = '';
+  statusText.textContent = 'Qwen3 đang viết và kiểm tra truyện…';
+
+  try {
+    const response = await fetch('/api/stories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(typeof result.detail === 'string' ? result.detail : 'Yêu cầu chưa được xử lý.');
+    }
+    showStory(result);
+    if (result.id) await loadHistory();
+  } catch (error) {
+    panel.dataset.state = 'error';
+    statusText.textContent = 'Không tạo được truyện. ' + error.message;
+  } finally {
+    action.textContent = 'Tạo truyện';
+    button.disabled = false;
+  }
+});
+
+function showStory(result) {
+    currentStory = result;
+    syncBookmark();
+    panel.dataset.state = 'ready';
+    statusText.textContent = [result.status || 'Truyện đang chờ người lớn duyệt.', result.save_error].filter(Boolean).join(' ');
+    renderStory(guarded, result.guarded || '');
+    guarded.hidden = !guarded.textContent;
+    guardNote.hidden = true;
+    adult.open = false;
+    if (guarded.hidden) {
+      panel.dataset.state = 'withheld';
+      const reasons = result.guard?.reason_codes || [];
+      guardNote.textContent = reasons.includes('length_outside_range')
+        ? 'Truyện nằm ngoài khoảng độ dài của guard. Bản thảo cần người lớn xem lại.'
+        : result.draft
+          ? 'Bản thảo cần được xem lại. Mở mục dành cho người lớn bên dưới để đọc.'
+          : 'Chưa có truyện để hiển thị. Xem lý do ở dòng trạng thái.';
+      guardNote.hidden = false;
+    }
+    renderStory(draft, result.draft || '');
+    adult.hidden = !draft.textContent.trim();
+}
+
+const bookmark = document.querySelector('#bookmark');
+const bookmarkStatus = document.querySelector('#bookmark-status');
+let currentStory = null;
+
+function syncBookmark() {
+  bookmark.hidden = !currentStory?.id;
+  bookmark.textContent = currentStory?.bookmarked_at ? 'Bỏ khỏi bộ sưu tập' : 'Lưu vào bộ sưu tập';
+  bookmark.setAttribute('aria-pressed', String(Boolean(currentStory?.bookmarked_at)));
+  bookmarkStatus.textContent = '';
+}
+
+bookmark.addEventListener('click', async () => {
+  const story = currentStory;
+  if (!story?.id) return;
+  bookmark.disabled = true;
+  try {
+    const response = await fetch('/api/stories/' + encodeURIComponent(story.id) + '/bookmark', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({bookmarked: !story.bookmarked_at}),
+    });
+    if (!response.ok) throw new Error();
+    const updated = await response.json();
+    if (currentStory?.id === updated.id) {
+      currentStory.bookmarked_at = updated.bookmarked_at;
+      syncBookmark();
+      bookmarkStatus.textContent = updated.bookmarked_at ? 'Đã lưu vào bộ sưu tập.' : 'Đã bỏ khỏi bộ sưu tập.';
+    }
+    if (!collectionView.hidden) await loadCollection();
+  } catch {
+    if (currentStory?.id === story.id) bookmarkStatus.textContent = 'Chưa cập nhật được bộ sưu tập.';
+  } finally {
+    bookmark.disabled = false;
+  }
+});
+
+function restoreStoryInput(input) {
+  form.reset();
+  for (const name of ['topic', 'characters', 'lesson', 'scenario', 'length', 'variant', 'branch']) {
+    const field = form.elements.namedItem(name);
+    const value = input?.[name];
+    if (field && value != null) field.value = String(value);
+  }
+}
+
+async function loadStoryList(url, listId, messageId, emptyText) {
+  const list = document.getElementById(listId);
+  const notice = document.getElementById(messageId);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error();
+    const stories = await response.json();
+    list.replaceChildren();
+    renderStoryList(stories, list, notice);
+    notice.textContent = stories.length ? '' : emptyText;
+  } catch {
+    notice.textContent = 'Chưa tải được danh sách từ Firestore.';
+  }
+}
+
+function renderStoryList(stories, list, notice) {
+    for (const story of stories) {
+      const item = document.createElement('li');
+      const entry = document.createElement('button');
+      entry.type = 'button';
+      const title = document.createElement('span');
+      title.className = 'story-title';
+      title.textContent = story.input.topic;
+      entry.append(title);
+      const characters = story.input.characters?.trim();
+      if (characters) {
+        const subtitle = document.createElement('span');
+        subtitle.className = 'story-characters';
+        subtitle.textContent = characters;
+        entry.append(subtitle);
+      }
+      const metadata = document.createElement('span');
+      metadata.className = 'story-meta';
+      metadata.textContent = [
+        story.input.branch, story.input.variant,
+        new Date(story.created_at).toLocaleString('vi-VN'),
+      ].join(' · ');
+      entry.append(metadata);
+      entry.addEventListener('click', async () => {
+        if (button.disabled || bookmark.disabled) return;
+        try {
+          const detail = await fetch('/api/stories/' + encodeURIComponent(story.id));
+          if (!detail.ok) throw new Error();
+          const saved = await detail.json();
+          if (button.disabled || bookmark.disabled) return;
+          showView(false);
+          restoreStoryInput(saved.input);
+          showStory(saved);
+          panel.scrollIntoView({block: 'start'});
+        } catch {
+          notice.textContent = 'Không mở được truyện đã lưu.';
+        }
+      });
+      item.append(entry);
+      list.append(item);
+    }
+}
+
+function loadHistory() {
+  return loadStoryList('/api/stories', 'history-list', 'history-status', 'Chưa có truyện trong lịch sử.');
+}
+
+const writeView = document.querySelector('#write-view');
+const collectionView = document.querySelector('#collection-view');
+const navWrite = document.querySelector('#nav-write');
+const navCollection = document.querySelector('#nav-collection');
+const searchForm = document.querySelector('#collection-search');
+const collectionList = document.querySelector('#collection-list');
+const collectionStatus = document.querySelector('#collection-status');
+const pages = document.querySelector('#collection-pages');
+const previousPage = document.querySelector('#collection-prev');
+const nextPage = document.querySelector('#collection-next');
+const pageLabel = document.querySelector('#collection-page');
+const pageSize = 8;
+let collectionPage = 0;
+let collectionSearch = '';
+let collectionRequest = 0;
+
+function showView(showCollection) {
+  writeView.hidden = showCollection;
+  collectionView.hidden = !showCollection;
+  const selected = showCollection ? navCollection : navWrite;
+  const unselected = showCollection ? navWrite : navCollection;
+  selected.setAttribute('aria-current', 'page');
+  unselected.removeAttribute('aria-current');
+}
+
+async function loadCollection() {
+  const request = ++collectionRequest;
+  const params = new URLSearchParams({
+    limit: pageSize + 1,
+    offset: collectionPage * pageSize,
+    search: collectionSearch,
+  });
+  previousPage.disabled = true;
+  nextPage.disabled = true;
+  collectionList.replaceChildren();
+  collectionStatus.textContent = 'Đang tải bộ sưu tập…';
+  try {
+    const response = await fetch('/api/collection?' + params);
+    if (!response.ok) throw new Error();
+    const items = await response.json();
+    if (request !== collectionRequest) return;
+    if (items.length === 0 && collectionPage > 0) {
+      collectionPage -= 1;
+      await loadCollection();
+      return;
+    }
+    renderStoryList(items.slice(0, pageSize), collectionList, collectionStatus);
+    collectionStatus.textContent = items.length ? '' : collectionSearch
+      ? 'Không tìm thấy truyện phù hợp.'
+      : 'Chưa có truyện được chọn lưu.';
+    previousPage.disabled = collectionPage === 0;
+    nextPage.disabled = items.length <= pageSize;
+    pages.hidden = previousPage.disabled && nextPage.disabled;
+    pageLabel.textContent = 'Trang ' + (collectionPage + 1);
+  } catch {
+    if (request !== collectionRequest) return;
+    pages.hidden = true;
+    collectionStatus.textContent = 'Chưa tải được bộ sưu tập từ Firestore.';
+  }
+}
+
+navWrite.addEventListener('click', () => showView(false));
+navCollection.addEventListener('click', () => {
+  showView(true);
+  loadCollection();
+});
+searchForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  collectionSearch = searchForm.elements.namedItem('search').value.trim();
+  collectionPage = 0;
+  loadCollection();
+});
+document.querySelector('#clear-search').addEventListener('click', () => {
+  searchForm.reset();
+  collectionSearch = '';
+  collectionPage = 0;
+  loadCollection();
+});
+previousPage.addEventListener('click', () => {
+  collectionPage -= 1;
+  loadCollection();
+});
+nextPage.addEventListener('click', () => {
+  collectionPage += 1;
+  loadCollection();
+});
+
+loadHistory();
+</script>
+</body>
+</html>
+

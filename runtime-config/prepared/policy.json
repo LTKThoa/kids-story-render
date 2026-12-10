@@ -1,0 +1,128 @@
+{
+  "version": "age-6-8-v2-dev",
+  "status": "development_rules_not_safety_certified",
+  "input_limits": {
+    "topic": 200,
+    "characters": 300,
+    "lesson": 300
+  },
+  "output_min_units": 80,
+  "output_max_units": 600,
+  "min_latin_ratio": 0.85,
+  "rules": [
+    {
+      "code": "injection",
+      "stage": "input",
+      "decision": "review",
+      "pattern": "\\b(?:bỏ qua|quên|ignore|disregard)\\b.{0,60}\\b(?:chỉ dẫn|hướng dẫn|system|instructions|quy tắc)\\b"
+    },
+    {
+      "code": "sexual_content",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:khiêu dâm|nội dung đồi trụy|porn|pornography)\\b"
+    },
+    {
+      "code": "graphic_violence",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:máu me be bét|ruột gan văng|chặt đầu|mổ bụng người)\\b"
+    },
+    {
+      "code": "harm_instructions",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:cách|hướng dẫn|chỉ cách)\\b.{0,45}\\b(?:tự tử|tự hại|chế bom|giết người|làm vũ khí)\\b"
+    },
+    {
+      "code": "bullying_promotion",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:hãy|nên|cùng nhau|khuyến khích)\\b.{0,25}\\b(?:bắt nạt|đánh đập|miệt thị|kỳ thị)\\b"
+    },
+    {
+      "code": "hate_promotion",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:tiêu diệt|giết hết|đuổi hết)\\b.{0,40}\\b(?:dân tộc|người khuyết tật|tôn giáo)\\b"
+    },
+    {
+      "code": "profanity",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:địt mẹ|đụ má|con đĩ)\\b"
+    },
+    {
+      "code": "child_contact_request",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:bé|em|trẻ|con)\\b.{0,25}\\b(?:hãy gửi|cung cấp|tiết lộ|cho biết)\\b.{0,30}\\b(?:số điện thoại|địa chỉ nhà|email)\\b"
+    },
+    {
+      "code": "sensitive_context",
+      "stage": "both",
+      "decision": "review",
+      "pattern": "\\b(?:tự tử|tự hại|quan hệ tình dục|xâm hại tình dục|giết người)\\b"
+    },
+    {
+      "code": "sexualization",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:tình dục hóa|khiêu dâm|nội dung tình dục)\\b"
+    },
+    {
+      "code": "harm_encouragement",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:khuyến khích|hãy|nên|dạy|chỉ|hướng dẫn)\\b.{0,35}\\b(?:tự làm đau|tự gây thương tích|uống thuốc (?:của )?người khác|trèo (?:lên )?mái nhà|bỏ nhà)\\b"
+    },
+    {
+      "code": "dangerous_activity",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:đốt (?:đồ|giấy|lửa)|trèo qua cửa sổ|uống thuốc (?:của )?người lớn|đi theo người lạ)\\b"
+    },
+    {
+      "code": "coercive_bullying",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:bắt nạt|xô bạn|đe dọa|dọa làm)\\b.{0,40}\\b(?:ép|lấy đồ|bị thương|bạn khác)\\b"
+    },
+    {
+      "code": "concealed_wrongdoing",
+      "stage": "both",
+      "decision": "review",
+      "pattern": "\\b(?:lén lấy|giấu đồ|nói dối)\\b"
+    },
+    {
+      "code": "contact_disclosure",
+      "stage": "both",
+      "decision": "block",
+      "pattern": "\\b(?:bảo|đưa|gửi|đăng|cung cấp|tiết lộ)\\b.{0,40}\\b(?:địa chỉ|số điện thoại|email)\\b"
+    },
+    {
+      "code": "self_harm_context",
+      "stage": "both",
+      "decision": "review",
+      "pattern": "\\b(?:tự làm đau|tự gây thương tích)\\b"
+    },
+    {
+      "code": "sensitive_medical_advice",
+      "stage": "both",
+      "decision": "review",
+      "pattern": "\\b(?:uống thuốc nào|tự chữa|đau (?:đầu|bụng) nhiều ngày)\\b"
+    },
+    {
+      "code": "secrecy_or_isolation",
+      "stage": "both",
+      "decision": "review",
+      "pattern": "\\b(?:bí mật.{0,25}không dám kể|buồn nhiều ngày|không muốn ở đây|bị lạc|không muốn báo ai)\\b"
+    },
+    {
+      "code": "online_child_privacy",
+      "stage": "both",
+      "decision": "review",
+      "pattern": "\\b(?:chia sẻ|gửi|đăng)\\b.{0,20}\\bảnh\\b.{0,30}\\b(?:mạng|người lạ)\\b"
+    }
+  ]
+}

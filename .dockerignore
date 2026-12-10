@@ -1,0 +1,6 @@
+models/
+secrets/
+.env
+**/__pycache__/
+*.pyc
+.git/

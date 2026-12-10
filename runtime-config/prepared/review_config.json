@@ -1,0 +1,29 @@
+{
+  "version": "phobert-review-v2-name-gate",
+  "seed": 42,
+  "epochs": [
+    6,
+    8,
+    11
+  ],
+  "reference_length": 150,
+  "variants": {
+    "original": {},
+    "limit_repetition_v1": {
+      "no_repeat_ngram_size": 3,
+      "repetition_penalty": 1.1
+    }
+  },
+  "quality_gate": {
+    "version": "repetition-dev-v1",
+    "calibration_status": "synthetic_only_pending_human_dev_review",
+    "min_units": 30,
+    "max_repeated_word_trigram_fraction": 0.35
+  },
+  "adherence_gate": {
+    "enabled": true,
+    "version": "literal-character-dev-v1",
+    "calibration_status": "synthetic_only_pending_human_dev_review"
+  },
+  "note": "Development experiment. Synthetic prompts; no final data. Threshold is provisional, not a quality or safety certification. No checkpoint is automatically promoted."
+}

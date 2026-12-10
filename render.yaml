@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: kids-story-web
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8001"
+      - key: STORY_RUN_DIR
+        value: /app/runtime-config
+      - key: STORY_FIRESTORE_PROJECT
+        value: kid-story-272c4
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: STORY_USER_1
+        sync: false
+      - key: STORY_PASSWORD_1
+        sync: false
+      - key: STORY_USER_2
+        sync: false
+      - key: STORY_PASSWORD_2
+        sync: false

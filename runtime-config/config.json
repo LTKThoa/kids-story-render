@@ -1,0 +1,49 @@
+{
+  "model_id": "Qwen/Qwen3-1.7B",
+  "model_revision": "main",
+  "source_prepared": "runs/phobert300_prepared_11e1d561d2ef",
+  "golden_dir": "data/golden/m3b_v1/import_round2",
+  "policy": "configs/age_6_8_policy.json",
+  "review_config": "configs/phobert_checkpoint_review.json",
+  "system_prompt": "prompts/story_system_v1.txt",
+  "user_template": "prompts/story_user_template_v1.txt",
+  "seed": 42,
+  "max_length": 2048,
+  "min_train": 100,
+  "min_validation": 10,
+  "dev_limit": 10,
+  "generation": {
+    "max_new_tokens": 768,
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.05
+  },
+  "training": {
+    "epochs": 3,
+    "microbatch": 1,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 5e-05,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "save_steps": 10,
+    "logging_steps": 5,
+    "early_stopping_patience": 3,
+    "smoke_steps": 5,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "note": "Experimental QLoRA parameters. Baseline dev review precedes opt-in training. Model revision is resolved once to an immutable SHA. Thinking is disabled for train and generation. Human quality review stays pending."
+}
