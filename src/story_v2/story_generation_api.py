@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 
 import httpx
@@ -104,7 +104,7 @@ def generate_story(request: StoryRequest):
                 response.raise_for_status()
                 adapter = next(
                     (item for item in response.json()
-                     if Path(item["path"]).name == SFT_ADAPTER and item["scale"] > 0),
+                     if PureWindowsPath(item["path"]).name == SFT_ADAPTER and item["scale"] > 0),
                     None,
                 )
                 if adapter is None:
