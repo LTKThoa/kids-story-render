@@ -12,3 +12,4 @@ Gói này triển khai web và FastAPI trên Render Free. Lịch sử và bộ s
 Nếu Blueprint đã được tạo trước đó, cập nhật các biến ở **Environment** của web service. Hãy thử đăng nhập bằng tài khoản nhóm và một tài khoản Google ngoài nhóm. Truyện cũ của nhóm chỉ hiện với tài khoản nhóm. Tài khoản ngoài nhóm chỉ xem truyện đã qua guard của chính họ.
 
 [Google Sign-In trên Firebase](https://firebase.google.com/docs/auth/web/google-signin) · [Blueprint của Render](https://render.com/docs/blueprint-spec)
+Trang **Tất cả truyện** có thể đọc khi chưa đăng nhập. Sau khi tác giả tạo truyện có guard `allow`, **Đăng hiện tên** hoặc **Đăng ẩn danh** công bố nội dung sau guard cùng tên hiển thị đã chọn. Lịch sử, bộ sưu tập và bản thảo vẫn dùng phiên Google. Truyện cũ chưa có ID tác giả không hiện nút đăng công khai.

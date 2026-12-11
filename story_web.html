@@ -149,38 +149,157 @@ summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--acce
   .result[data-state="idle"] .reading, .result[data-state="busy"] .reading { min-height: 180px; }
 }
 @media (max-width: 357px) { .fields, .options { grid-template-columns: 1fr; } }
-.login-view { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-.login-card { width: min(440px, 100%); padding: 30px; }
-.login-card h1 { color: var(--ink); margin: 16px 0; }
-.login-card p { color: var(--muted); margin: 10px 0 0; }
-.login-card p:empty { display: none; }
+.collection-search .search-method { flex: 0 1 155px; }
+#history-more { margin-top: 12px; }
 .team-account { margin-top: auto; display: grid; gap: 8px; font-size: .82rem; overflow-wrap: anywhere; }
 .team-account button { justify-self: start; }
+.public-primary { background: var(--accent); color: white; border-color: var(--accent); }
+.public-primary:hover:not(:disabled) { background: #0b4835; }
+#public-title, #reader-title { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.05em; line-height: 1.1; margin: 27px 0 14px; }
+#login-status, #public-status, .public-author { color: var(--muted); }
+#login-status:empty, #public-status:empty, #publish-status:empty { display: none; }
+#public-catalog { margin-top: 0; }
+.public-list {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.public-card {
+  --card-accent: #27745b;
+  --card-wash: #f0f7f2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px;
+  border: 1px solid #dbe5dc;
+  border-top: 4px solid var(--card-accent);
+  border-left: 4px solid var(--card-accent);
+  border-radius: 16px;
+  background: #fffefb;
+  box-shadow: 0 3px 9px #152e2310;
+  overflow-wrap: anywhere;
+}
+.public-list > li:nth-child(3n + 2) .public-card {
+  --card-accent: #7d537d;
+  --card-wash: #faf3fa;
+}
+.public-list > li:nth-child(3n + 3) .public-card {
+  --card-accent: #8b592f;
+  --card-wash: #faf5ed;
+}
+.public-card { height: 416px; }
+.public-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.26rem;
+  line-height: 1.28;
+  height: 2.56em;
+  flex-shrink: 0;
+  -webkit-line-clamp: 2;
+}
+.public-card h2, .public-meta dd {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.public-meta {
+  margin: 0 0 12px;
+  color: var(--ink);
+  display: grid;
+  grid-template-rows: 108px 61px 42px;
+  gap: 8px;
+}
+.public-meta > div { padding: 0 10px; min-width: 0; }
+.public-meta .public-lesson { padding-top: 10px; background: var(--card-wash); border-radius: 10px; }
+.public-meta dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .78rem;
+  font-weight: 750;
+  color: var(--muted);
+}
+.public-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 7px;
+  background: var(--card-wash);
+  color: var(--card-accent);
+  font-size: .86rem;
+}
+.public-lesson .public-icon { background: #fffefb; }
+.public-meta dd { margin: 3px 0 0; font-size: .91rem; line-height: 1.4; -webkit-line-clamp: 2; }
+.public-meta .public-lesson dd { -webkit-line-clamp: 3; }
+.public-meta .public-byline dd { font-size: .84rem; color: var(--muted); -webkit-line-clamp: 1; }
+.public-read {
+  align-self: start;
+  margin-top: auto;
+  min-height: 40px;
+  background: var(--card-wash);
+  color: var(--card-accent);
+  border-color: transparent;
+}
+.reader-meta { color: var(--muted); line-height: 1.55; }
+.reader-meta p { margin: 6px 0; }
+.public-read:hover:not(:disabled) { border-color: var(--card-accent); color: var(--card-accent); }
+.public-read:focus-visible { outline: 2px solid var(--card-accent); outline-offset: 3px; }
+#public-reader { max-width: 760px; margin: 24px auto 0; padding: clamp(16px, 5vw, 48px); }
+#reader-content { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.07rem; line-height: 1.82; }
+#reader-content p { margin: 0 0 1em; }
+@media (max-width: 880px) { .public-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .public-list { grid-template-columns: 1fr; gap: 14px; } }
+.publish-prompt { margin-top: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.publish-prompt p { margin: 0 0 9px; }
+.publish-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#publish-status { margin: 8px 0 0; color: var(--muted); }
 </style>
 </head>
 <body>
-  <section id="login-view" class="login-view" aria-labelledby="login-title">
-    <div class="panel login-card">
-      <div class="logo" aria-hidden="true">✦</div>
-      <h1 id="login-title">Xưởng truyện nhỏ</h1>
-      <button id="google-sign-in" type="button" disabled>Đăng nhập bằng Google</button>
-      <p id="login-status" role="status">Đang tải đăng nhập…</p>
-    </div>
-  </section>
-<main id="app-view" class="shell" hidden>
+<main class="shell">
   <aside class="sidebar">
     <div class="brand"><span class="logo" aria-hidden="true">✦</span> Xưởng truyện nhỏ</div>
   <nav class="view-nav" aria-label="Trang truyện">
-    <button type="button" id="nav-write" aria-current="page">Tạo truyện</button>
-    <button type="button" id="nav-collection">Bộ sưu tập</button>
+    <button type="button" id="nav-public" aria-current="page">Thế giới truyện</button>
+    <button type="button" id="nav-write" disabled>Tạo truyện</button>
+    <button type="button" id="nav-collection" disabled title="Đăng nhập qua mục Tạo truyện để mở bộ sưu tập">Bộ sưu tập</button>
   </nav>
-    <div class="team-account">
+    <div class="team-account" hidden>
       <span id="signed-in-email"></span>
       <button type="button" id="google-sign-out">Đăng xuất</button>
     </div>
   </aside>
   <div class="workspace">
-  <div id="write-view">
+  <p id="login-status" role="status"></p>
+  <div id="public-view">
+  <section id="public-catalog" aria-labelledby="public-title">
+    <h1 id="public-title">Thế giới truyện</h1>
+    <form id="public-search" class="collection-search" role="search" aria-label="Tìm truyện công khai">
+      <label>Tìm truyện
+        <input name="q" type="search" maxlength="300" placeholder="Chủ đề, nhân vật hoặc nội dung truyện">
+      </label>
+      <button type="submit">Tìm truyện</button>
+      <button type="reset">Xóa tìm kiếm</button>
+    </form>
+    <p id="public-status" role="status">Đang tải truyện…</p>
+    <ul id="public-list" class="public-list"></ul>
+    <button id="public-more" type="button" hidden>Xem thêm</button>
+  </section>
+  <article id="public-reader" class="panel" hidden>
+    <button id="public-back" type="button">Quay lại Thế giới truyện</button>
+    <h1 id="reader-title" tabindex="-1"></h1>
+    <div class="reader-meta">
+      <p id="reader-lesson"></p>
+      <p id="reader-characters"></p>
+      <p id="reader-author" class="public-author"></p>
+    </div>
+    <div id="reader-content"></div>
+  </article>
+  </div>
+  <div id="write-view" hidden>
   <section class="hero" aria-labelledby="hero-title">
     <div class="book-art" aria-hidden="true"><span></span><span></span></div>
     <h1 id="hero-title">Viết một <span>câu chuyện.</span></h1>
@@ -222,6 +341,16 @@ summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--acce
       </div>
       <button id="bookmark" type="button" hidden>Lưu vào bộ sưu tập</button>
       <p id="bookmark-status" role="status"></p>
+      <section id="publish-prompt" class="publish-prompt" hidden>
+        <p><strong>Bạn muốn đăng truyện này công khai?</strong></p>
+        <p>Nếu chọn hiện tên, trang truyện sẽ hiển thị <strong id="publish-author"></strong>.</p>
+        <div class="publish-actions">
+          <button type="button" id="publish-story" class="public-primary">Đăng hiện tên</button>
+          <button type="button" id="publish-anonymous">Đăng ẩn danh</button>
+          <button type="button" id="skip-publish">Bỏ qua</button>
+        </div>
+      </section>
+      <p id="publish-status" role="status"></p>
       <details id="adult" hidden>
         <summary>Bản thảo dành cho người lớn</summary>
         <div id="draft"></div>
@@ -313,6 +442,7 @@ form.addEventListener('submit', async (event) => {
   panel.dataset.state = 'busy';
   currentStory = null;
   syncBookmark();
+  syncPublish();
   guardNote.hidden = true;
   guarded.textContent = '';
   guarded.hidden = true;
@@ -345,6 +475,7 @@ form.addEventListener('submit', async (event) => {
 function showStory(result) {
     currentStory = result;
     syncBookmark();
+    syncPublish();
     panel.dataset.state = 'ready';
     statusText.textContent = [result.status || 'Truyện đang chờ người lớn duyệt.', result.save_error].filter(Boolean).join(' ');
     renderStory(guarded, result.guarded || '');
@@ -406,6 +537,7 @@ function restoreStoryInput(input) {
   for (const name of ['topic', 'characters', 'lesson', 'scenario', 'length', 'variant', 'branch']) {
     const field = form.elements.namedItem(name);
     const value = input?.[name];
+    if (name === 'branch' && value === 'Mẫu tổng hợp') continue;
     if (field && value != null) field.value = String(value);
   }
 }
@@ -489,6 +621,8 @@ let collectionSearch = '';
 let collectionRequest = 0;
 
 function showView(showCollection) {
+  publicView.hidden = true;
+  navPublic.removeAttribute('aria-current');
   writeView.hidden = showCollection;
   collectionView.hidden = !showCollection;
   const selected = showCollection ? navCollection : navWrite;
@@ -533,7 +667,6 @@ async function loadCollection() {
   }
 }
 
-navWrite.addEventListener('click', () => showView(false));
 navCollection.addEventListener('click', () => {
   showView(true);
   loadCollection();
@@ -559,12 +692,70 @@ nextPage.addEventListener('click', () => {
   loadCollection();
 });
 
-const signInButton = document.querySelector('#google-sign-in');
+const publishPrompt = document.querySelector('#publish-prompt');
+const publishStatus = document.querySelector('#publish-status');
+const publishButton = document.querySelector('#publish-story');
+const publishAnonymous = document.querySelector('#publish-anonymous');
+const publishName = document.querySelector('#publish-author');
+
+function syncPublish() {
+  publishStatus.textContent = '';
+  publishPrompt.hidden = !currentStory?.can_publish || Boolean(currentStory.published);
+  publishButton.disabled = publishAnonymous.disabled = false;
+  publishName.textContent = currentStory?.author_name || '';
+}
+
+document.querySelector('#skip-publish').addEventListener('click', () => {
+  publishPrompt.hidden = true;
+  publishStatus.textContent = 'Truyện vẫn nằm trong Lịch sử.';
+});
+
+publishButton.addEventListener('click', () => publishStory('named'));
+publishAnonymous.addEventListener('click', () => publishStory('anonymous'));
+
+async function publishStory(authorVisibility) {
+  const story = currentStory;
+  if (!story?.can_publish) return;
+  publishButton.disabled = publishAnonymous.disabled = true;
+  try {
+    const response = await apiFetch('/api/stories/' + encodeURIComponent(story.id) + '/publish', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({author_visibility: authorVisibility}),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail);
+    if (currentStory?.id === story.id) {
+      publishPrompt.hidden = true;
+      currentStory.published = true;
+      publishStatus.textContent = 'Đã đăng lên Thế giới truyện.';
+    }
+  } catch (error) {
+    if (currentStory?.id === story.id) publishStatus.textContent = error.message || 'Chưa đăng được truyện.';
+  } finally {
+    if (currentStory?.id === story.id) publishButton.disabled = publishAnonymous.disabled = false;
+  }
+}
+
+const signInButton = navWrite;
+const navPublic = document.querySelector('#nav-public');
+const accountPanel = document.querySelector('.team-account');
 const signOutButton = document.querySelector('#google-sign-out');
-const loginView = document.querySelector('#login-view');
-const appView = document.querySelector('#app-view');
+const publicView = document.querySelector('#public-view');
 const loginStatus = document.querySelector('#login-status');
+const publicList = document.querySelector('#public-list');
+const publicStatus = document.querySelector('#public-status');
+const publicMore = document.querySelector('#public-more');
+const publicCatalog = document.querySelector('#public-catalog');
+const publicReader = document.querySelector('#public-reader');
 let currentUser = null;
+let loginVerified = false;
+let wantsToCreate = false;
+let nextPublicPage = null;
+let publicRequest = 0;
+const publicSearchForm = document.querySelector('#public-search');
+let publicSearch = null;
+let publicSearchOffset = 0;
 
 async function apiFetch(url, options = {}) {
   if (!currentUser) throw new Error('Hãy đăng nhập bằng Google.');
@@ -572,6 +763,139 @@ async function apiFetch(url, options = {}) {
   headers.set('Authorization', 'Bearer ' + await currentUser.getIdToken());
   return fetch(url, {...options, headers});
 }
+
+function openPublicView() {
+  writeView.hidden = true;
+  collectionView.hidden = true;
+  navWrite.removeAttribute('aria-current');
+  navCollection.removeAttribute('aria-current');
+  navPublic.setAttribute('aria-current', 'page');
+  publicView.hidden = false;
+  publicReader.hidden = true;
+  publicCatalog.hidden = false;
+  window.scrollTo(0, 0);
+}
+
+async function publicJSON(path) {
+  const response = await fetch(path);
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.detail || 'Chưa tải được truyện.');
+  return body;
+}
+
+async function readPublishedStory(id) {
+  try {
+    const story = await publicJSON('/api/public/stories/' + encodeURIComponent(id));
+    document.querySelector('#reader-title').textContent = story.topic;
+    document.querySelector('#reader-lesson').textContent = 'Bài học — ' + (story.lesson || '—');
+    document.querySelector('#reader-characters').textContent = 'Nhân vật — ' + (Array.isArray(story.characters) ? story.characters.join(', ') : story.characters || '—');
+    document.querySelector('#reader-author').textContent = 'Người tạo — ' + story.author_name;
+    renderStory(document.querySelector('#reader-content'), story.story);
+    publicCatalog.hidden = true;
+    publicReader.hidden = false;
+    document.querySelector('#reader-title').focus();
+    window.scrollTo(0, 0);
+  } catch (error) {
+    publicStatus.textContent = error.message || 'Chưa mở được truyện.';
+  }
+}
+
+function publicCard(story) {
+  const item = document.createElement('li');
+  const card = document.createElement('article');
+  card.className = 'public-card';
+  const title = document.createElement('h2');
+  title.textContent = story.topic;
+  const metadata = document.createElement('dl');
+  metadata.className = 'public-meta';
+  for (const [label, value, className, symbol] of [
+    ['Bài học', story.lesson, 'public-lesson', '💡'],
+    ['Nhân vật', story.characters, '', '👥'],
+    ['Người tạo', story.author_name, 'public-byline', '✎'],
+  ]) {
+    const group = document.createElement('div');
+    group.className = className;
+    const name = document.createElement('dt');
+    const icon = document.createElement('span');
+    icon.className = 'public-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = symbol;
+    name.append(icon, label);
+    const detail = document.createElement('dd');
+    detail.textContent = Array.isArray(value) ? value.join(', ') : value || '—';
+    group.append(name, detail);
+    metadata.append(group);
+  }
+  const read = document.createElement('button');
+  read.type = 'button';
+  read.className = 'public-read';
+  read.textContent = 'Đọc truyện →';
+  read.setAttribute('aria-label', 'Đọc truyện về ' + story.topic);
+  read.addEventListener('click', () => readPublishedStory(story.id));
+  card.append(title, metadata, read);
+  item.append(card);
+  return item;
+}
+
+async function loadPublicCatalog(append = false) {
+  const request = ++publicRequest;
+  const params = new URLSearchParams();
+  const search = publicSearch;
+  if (search) {
+    params.set('q', search.query);
+    params.set('offset', append ? publicSearchOffset : 0);
+  } else if (append && nextPublicPage) {
+    params.set('after', nextPublicPage);
+  }
+  publicMore.disabled = true;
+  if (!append) {
+    publicList.replaceChildren();
+    publicMore.hidden = true;
+  }
+  publicStatus.textContent = search ? 'Đang tìm truyện…' : 'Đang tải truyện…';
+  try {
+    const endpoint = search ? '/api/public/search?' : '/api/public/stories?';
+    const page = await publicJSON(endpoint + params);
+    if (request !== publicRequest) return;
+    publicList.append(...page.items.map(publicCard));
+    nextPublicPage = page.next_cursor;
+    publicSearchOffset = publicList.children.length;
+    publicMore.hidden = search ? !page.has_more : !nextPublicPage;
+    publicStatus.textContent = publicList.children.length ? '' : search
+      ? 'Không tìm thấy truyện phù hợp.'
+      : 'Chưa có truyện nào được đăng công khai.';
+  } catch (error) {
+    if (request === publicRequest) publicStatus.textContent = error.message;
+  } finally {
+    if (request === publicRequest) publicMore.disabled = false;
+  }
+}
+
+function openWorkspace() {
+  if (!loginVerified) return;
+  publicView.hidden = true;
+  showView(false);
+  window.scrollTo(0, 0);
+  loadHistory();
+}
+
+publicSearchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(publicSearchForm);
+  const query = fields.get('q').trim();
+  publicSearch = query ? {query} : null;
+  loadPublicCatalog();
+});
+publicSearchForm.addEventListener('reset', () => {
+  publicSearch = null;
+  loadPublicCatalog();
+});
+publicMore.addEventListener('click', () => loadPublicCatalog(true));
+document.querySelector('#public-back').addEventListener('click', openPublicView);
+document.querySelector('#nav-public').addEventListener('click', () => {
+  openPublicView();
+  loadPublicCatalog();
+});
 
 async function initializeLogin() {
   try {
@@ -586,27 +910,33 @@ async function initializeLogin() {
     const provider = new authSdk.GoogleAuthProvider();
     provider.setCustomParameters({prompt: 'select_account'});
     signInButton.addEventListener('click', async () => {
+      if (loginVerified) {
+        openWorkspace();
+        return;
+      }
+      wantsToCreate = true;
       signInButton.disabled = true;
       loginStatus.textContent = 'Đang mở đăng nhập Google…';
       try {
         await authSdk.signInWithPopup(auth, provider);
       } catch (error) {
+        wantsToCreate = false;
+        signInButton.disabled = false;
         loginStatus.textContent = error.code === 'auth/unauthorized-domain'
           ? 'Tên miền này chưa được thêm vào Firebase Authentication.'
           : 'Chưa đăng nhập được. Hãy thử lại.';
-      } finally {
-        signInButton.disabled = false;
       }
     });
     signOutButton.addEventListener('click', async () => {
       await authSdk.signOut(auth);
       location.reload();
     });
-    authSdk.onAuthStateChanged(auth, async (user) => {
+    authSdk.onAuthStateChanged(auth, async user => {
       currentUser = user;
-      appView.hidden = true;
-      loginView.hidden = false;
+      loginVerified = false;
       if (!user) {
+        accountPanel.hidden = true;
+        navCollection.disabled = true;
         signInButton.disabled = false;
         return;
       }
@@ -616,24 +946,31 @@ async function initializeLogin() {
         const session = await sessionResponse.json();
         if (!sessionResponse.ok) throw new Error(session.detail);
         if (auth.currentUser !== user) return;
+        loginVerified = true;
+        accountPanel.hidden = false;
+        navCollection.disabled = false;
+        navCollection.removeAttribute('title');
         document.querySelector('#signed-in-email').textContent = session.email;
-        loginView.hidden = true;
-        appView.hidden = false;
-        await loadHistory();
+        loginStatus.textContent = '';
+        signInButton.disabled = false;
+        if (wantsToCreate) {
+          wantsToCreate = false;
+          openWorkspace();
+        }
       } catch (error) {
+        wantsToCreate = false;
         await authSdk.signOut(auth);
         loginStatus.textContent = error.message || 'Chưa kiểm tra được quyền truy cập.';
       }
     });
-    signInButton.disabled = false;
     loginStatus.textContent = '';
   } catch (error) {
     loginStatus.textContent = error.message || 'Chưa tải được đăng nhập Google.';
   }
 }
 
+loadPublicCatalog();
 initializeLogin();
-
 </script>
 </body>
 </html>

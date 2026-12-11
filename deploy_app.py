@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 
 from fastapi import HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -9,7 +10,7 @@ from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2.id_token import verify_firebase_token
 
 from local_web import app
-from story_v2.story_history import story_scope
+from story_v2.story_history import story_author, story_scope
 
 PROJECT = os.getenv("STORY_FIRESTORE_PROJECT", "").strip()
 WEB_API_KEY = os.getenv("FIREBASE_WEB_API_KEY", "").strip()
@@ -19,7 +20,8 @@ TEAM_EMAILS = {
     for email in os.getenv("STORY_ALLOWED_EMAILS", "").split(",")
     if email.strip()
 }
-PUBLIC_PATHS = {"/", "/healthz", "/auth/config"}
+PUBLIC_PATHS = {"/", "/healthz", "/auth/config", "/api/public/stories", "/api/public/search"}
+PUBLIC_STORY = re.compile(r"/api/public/stories/[A-Za-z0-9]{20}")
 
 
 @app.get("/healthz", include_in_schema=False)
@@ -51,7 +53,7 @@ def auth_error(status, message):
 
 @app.middleware("http")
 async def require_google_login(request, call_next):
-    if request.method in {"GET", "HEAD"} and request.url.path in PUBLIC_PATHS:
+    if request.method in {"GET", "HEAD"} and (request.url.path in PUBLIC_PATHS or PUBLIC_STORY.fullmatch(request.url.path)):
         response = await call_next(request)
         if request.url.path == "/":
             response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
@@ -90,11 +92,15 @@ async def require_google_login(request, call_next):
         return auth_error(403, "Chỉ nhóm được dùng API kiểm thử model.")
 
     request.state.email = email
-    owner = "" if team_member else hashlib.sha256(uid.encode("utf-8")).hexdigest()
+    author_id = hashlib.sha256(uid.encode("utf-8")).hexdigest()
+    owner = "" if team_member else author_id
+    display_name = str(claims.get("name") or "").strip()[:80] or "Người dùng Google"
+    author_token = story_author.set((author_id, display_name))
     scope_token = story_scope.set(owner)
     try:
         response = await call_next(request)
     finally:
         story_scope.reset(scope_token)
+        story_author.reset(author_token)
     response.headers["Cache-Control"] = "private, no-store"
     return response
